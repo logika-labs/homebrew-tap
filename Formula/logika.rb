@@ -1,0 +1,78 @@
+class Logika < Formula
+  desc "Command-line interface for Logika: observability and analytics for coding agents"
+  homepage "https://logika.host"
+  version "1.0.0"
+  if OS.mac?
+    if Hardware::CPU.arm?
+      url "https://github.com/logika-labs/homebrew-tap/releases/download/logika-cli-v1.0.0/logika-cli-aarch64-apple-darwin.tar.gz"
+      sha256 "8cbe021ccc8841d522f76cffae73b95c9c3986fcf6cf92f3afd2b02d0c16aaaa"
+    end
+    if Hardware::CPU.intel?
+      url "https://github.com/logika-labs/homebrew-tap/releases/download/logika-cli-v1.0.0/logika-cli-x86_64-apple-darwin.tar.gz"
+      sha256 "da7d4e750a9c198bc09a698632f6e252e9938333475ba8e4ed0363e4cbb3eed7"
+    end
+  end
+  if OS.linux?
+    if Hardware::CPU.arm?
+      url "https://github.com/logika-labs/homebrew-tap/releases/download/logika-cli-v1.0.0/logika-cli-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "d7397ae9c3d6f4e49aa6e697a8e6eaf8302f6cfdb57049b897220eaf25e3d5ae"
+    end
+    if Hardware::CPU.intel?
+      url "https://github.com/logika-labs/homebrew-tap/releases/download/logika-cli-v1.0.0/logika-cli-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "079aaaf7329021f76cc94a37642556727e442af9ee9f99cc26b9728cdb3e432a"
+    end
+  end
+  license "MIT"
+
+  BINARY_ALIASES = {
+    "aarch64-apple-darwin":               {},
+    "aarch64-unknown-linux-gnu":          {},
+    "aarch64-unknown-linux-musl-dynamic": {},
+    "aarch64-unknown-linux-musl-static":  {},
+    "x86_64-apple-darwin":                {},
+    "x86_64-pc-windows-gnu":              {},
+    "x86_64-unknown-linux-gnu":           {},
+    "x86_64-unknown-linux-musl-dynamic":  {},
+    "x86_64-unknown-linux-musl-static":   {},
+  }.freeze
+
+  def target_triple
+    cpu = Hardware::CPU.arm? ? "aarch64" : "x86_64"
+    os = OS.mac? ? "apple-darwin" : "unknown-linux-gnu"
+
+    "#{cpu}-#{os}"
+  end
+
+  def install_binary_aliases!
+    BINARY_ALIASES[target_triple.to_sym].each do |source, dests|
+      dests.each do |dest|
+        bin.install_symlink bin/source.to_s => dest
+      end
+    end
+  end
+
+  def install
+    if OS.mac? && Hardware::CPU.arm?
+      bin.install "logika"
+    end
+    if OS.mac? && Hardware::CPU.intel?
+      bin.install "logika"
+    end
+    if OS.linux? && Hardware::CPU.arm?
+      bin.install "logika"
+    end
+    if OS.linux? && Hardware::CPU.intel?
+      bin.install "logika"
+    end
+
+    install_binary_aliases!
+
+    # Homebrew will automatically install these, so we don't need to do that
+    doc_files = Dir["README.*", "readme.*", "LICENSE", "LICENSE.*", "CHANGELOG.*"]
+    leftover_contents = Dir["*"] - doc_files
+
+    # Install any leftover files in pkgshare; these are probably config or
+    # sample files.
+    pkgshare.install(*leftover_contents) unless leftover_contents.empty?
+  end
+end
